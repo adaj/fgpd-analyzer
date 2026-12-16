@@ -15,8 +15,10 @@ from __future__ import annotations
 from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
+from typing import Any
 
 import numpy as np
+import numpy.typing as npt
 from scipy.optimize import linear_sum_assignment
 
 from .codebook import ANTECEDENT_REQUIRED
@@ -332,7 +334,7 @@ def _as_raw(p: Pattern) -> dict[str, object]:
     }
 
 
-def fleiss_kappa(table: np.ndarray) -> float | None:
+def fleiss_kappa(table: npt.NDArray[Any]) -> float | None:
     """Compute Fleiss' kappa of an items × categories count table.
 
     Parameters
@@ -361,7 +363,7 @@ def fleiss_kappa(table: np.ndarray) -> float | None:
     return float((p_bar - p_e) / (1 - p_e))
 
 
-def membership_table(runs: dict[int, list[Pattern]], pg: PreparedGroup) -> np.ndarray:
+def membership_table(runs: dict[int, list[Pattern]], pg: PreparedGroup) -> npt.NDArray[Any]:
     """Count, per student unit, the runs that use it as evidence of some pattern.
 
     Returns

@@ -921,7 +921,7 @@ def _timeseries(res: FGPDResults, every: timedelta, cumulative: bool, origin: st
     for g in res.groups.itertuples(index=False):
         gname = str(g.group)
         n_bins = max(1, math.ceil(float(g.duration_min) / n_min))
-        first_ts = pd.Timestamp(g.first_ts)
+        first_ts: Any = pd.Timestamp(g.first_ts)  # never NaT: every group has messages
         sm = msgs[(msgs["group"] == gname) & ~msgs["is_agent"].astype(bool)]["t_min"].to_numpy()
         for goal in res.goals:
             st = freq[(freq["group"] == gname) & (freq["goal"] == goal)]["status"].iloc[0]

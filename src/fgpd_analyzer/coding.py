@@ -178,7 +178,9 @@ def read_coding_sheet(path: Path) -> pd.DataFrame:
                 for s in re.split(r"[,;\s]+", str(r.get("indicators") or ""))
                 if s.strip() and s.strip().lower() != "nan"
             ]
-            level = pd.to_numeric(r.get("level"), errors="coerce")
+            row_no: Any = idx  # default RangeIndex: an int
+            raw_level: Any = r.get("level")
+            level = pd.to_numeric(raw_level, errors="coerce")
             out.append(
                 {
                     "group": r.get("group")
@@ -196,7 +198,7 @@ def read_coding_sheet(path: Path) -> pd.DataFrame:
                     if pd.isna(r.get("justification"))
                     else str(r.get("justification")),
                     "coder": meta.get("coder") or "",
-                    "sheet_row": int(idx) + 4,  # header on row 3 of the goal sheet
+                    "sheet_row": int(row_no) + 4,  # header on row 3 of the goal sheet
                 }
             )
     return pd.DataFrame(out)
@@ -238,7 +240,7 @@ def check_coding_sheet(prep: PreparedInput, path: Path) -> pd.DataFrame:
                     }
                 )
             continue
-        raw = df[
+        raw: Any = df[
             [
                 "start_id",
                 "end_id",
