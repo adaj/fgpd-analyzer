@@ -14,6 +14,7 @@ import warnings
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
+import numpy as np
 import pandas as pd
 
 from .config import REQUIRED_COLUMNS, AnalyzerConfig, ColumnMap
@@ -229,6 +230,7 @@ def parse_timestamps(
         if miss or v is None or v is pd.NA:
             values.append(pd.NaT)
             continue
+        t: pd.Timestamp | None
         try:
             with warnings.catch_warnings(record=True) as caught:
                 warnings.simplefilter("always")
@@ -236,8 +238,8 @@ def parse_timestamps(
             if any("dayfirst" in str(w.message) for w in caught):
                 order_warn.append(i)
         except (ValueError, TypeError, OverflowError):
-            t = pd.NaT
-        if t is pd.NaT or pd.isna(t):
+            t = None
+        if t is None or pd.isna(t):
             bad.append(i)
             values.append(pd.NaT)
             continue
@@ -345,7 +347,7 @@ def check_frame(
                 "E006",
                 "error",
                 "mixed timezone-aware and naive timestamps",
-                rows=df["row_index"].iloc[naive_rows],
+                rows=df["row_index"].iloc[np.asarray(naive_rows, dtype=np.intp)],
                 hint="make all timestamps naive or all timezone-aware",
             )
             return rep, None
@@ -354,7 +356,7 @@ def check_frame(
                 "E004",
                 "error",
                 f"{len(bad_rows)} unparseable timestamp(s)",
-                rows=df["row_index"].iloc[bad_rows],
+                rows=df["row_index"].iloc[np.asarray(bad_rows, dtype=np.intp)],
                 hint="use ISO 8601, e.g. 2026-09-17 19:38:23",
             )
         if order_rows:
@@ -362,7 +364,7 @@ def check_frame(
                 "W015",
                 "warning",
                 f"{len(order_rows)} timestamp(s) with a guessed day/month order",
-                rows=df["row_index"].iloc[order_rows],
+                rows=df["row_index"].iloc[np.asarray(order_rows, dtype=np.intp)],
                 hint="set dayfirst=True for dd/mm/yyyy data, or use ISO 8601",
             )
         df["timestamp"] = parsed
